@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn thi trắc nghiệm Chủ nghĩa xã hội khoa học</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .option-btn { transition: all 0.16s ease; }
+    .option-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">CN</div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Ôn thi Chủ nghĩa xã hội khoa học</h1>
+          <p class="text-xs text-slate-500 truncate" id="headerSubtitle">Trắc nghiệm trực tuyến</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="timerBadge" class="hidden px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold tabular-nums">00:00</div>
+        <button id="btnHome" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Trang chủ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- START VIEW -->
+    <section id="startView" class="fade-in space-y-6">
+      <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-blue-700 rounded-2xl p-6 sm:p-8 text-white shadow-lg shadow-indigo-200">
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Hệ thống ôn thi trắc nghiệm</h2>
+        <p class="mt-2 text-indigo-100 text-sm sm:text-base max-w-2xl">Chọn bộ đề, chế độ làm bài và bắt đầu luyện tập hoặc thi thử có chấm điểm tự động.</p>
+        <div class="mt-5 flex flex-wrap gap-3 text-xs sm:text-sm">
+          <span class="px-3 py-1.5 rounded-full bg-white/15 font-medium" id="statTotalQ">0 câu hỏi</span>
+          <span class="px-3 py-1.5 rounded-full bg-white/15 font-medium" id="statMcqCount">40 câu 4 lựa chọn</span>
+          <span class="px-3 py-1.5 rounded-full bg-white/15 font-medium" id="statTfCount">0 câu Đúng / Sai</span>
+          <span class="px-3 py-1.5 rounded-full bg-white/15 font-medium hidden" id="statBestScore">Điểm cao nhất: -</span>
+        </div>
+      </div>
+
+      <!-- Topic Selection -->
+      <div>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">1. Chọn bộ đề</h3>
+        <div id="topicGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Mode & Options -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">2. Chế độ &amp; tùy chọn</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" data-mode="practice" class="mode-card text-left p-4 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition">
+            <div class="font-bold text-slate-900 text-sm">Luyện tập</div>
+            <div class="text-xs text-slate-600 mt-1">Xem ngay đúng/sai sau mỗi lần chọn đáp án.</div>
+          </button>
+          <button type="button" data-mode="exam" class="mode-card text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-300 bg-white transition">
+            <div class="font-bold text-slate-900 text-sm">Thi thử</div>
+            <div class="text-xs text-slate-600 mt-1">Tính giờ, chọn đáp án và chấm điểm khi nộp bài.</div>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2 border-t border-slate-100">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-700 select-none">
+            <input id="chkShuffleQ" type="checkbox" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+            <span>Trộn thứ tự câu hỏi</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-700 select-none">
+            <input id="chkShuffleOpt" type="checkbox" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+            <span>Trộn đáp án A/B/C/D</span>
+          </label>
+        </div>
+
+        <div class="pt-2">
+          <button id="btnStart" type="button" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+            Bắt đầu làm bài
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="quizView" class="hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Main Question Panel -->
+        <div class="lg:col-span-8 space-y-4">
+          <!-- Progress bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2">
+              <span id="progressLabel">Câu 1 / 20</span>
+              <span id="answeredLabel">Đã trả lời: 0/20</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="progressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 5%"></div>
+            </div>
+          </div>
+
+          <!-- Question Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span id="qCategory" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">Phần 1</span>
+              <span id="qTypeBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">4 lựa chọn</span>
+            </div>
+
+            <h2 id="qText" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed"></h2>
+
+            <div id="optionsList" class="space-y-2.5"></div>
+
+            <div id="feedbackBox" class="hidden rounded-xl p-3.5 text-sm font-medium"></div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
+              <button id="btnPrev" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                ← Câu trước
+              </button>
+              <button id="btnFinishTop" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                Nộp bài
+              </button>
+              <button id="btnNext" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 disabled:cursor-not-allowed transition">
+                Câu sau →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Palette -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm lg:sticky lg:top-20">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Danh sách câu hỏi</h3>
+            <span id="liveScoreBadge" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">0 đúng</span>
+          </div>
+          <div id="paletteGrid" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-1.5 max-h-80 overflow-y-auto pr-1"></div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-3 text-xs text-slate-500">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-600"></span>Đang xem</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 border border-slate-300"></span>Đã chọn</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span>Đúng</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span>Sai</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- RESULT VIEW -->
+    <section id="resultView" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center">
+        <div id="resScoreCircle" class="w-28 h-28 mx-auto rounded-full border-8 border-indigo-600 flex flex-col items-center justify-center">
+          <span id="resPoint10" class="text-3xl font-extrabold text-slate-900">0</span>
+          <span class="text-xs font-semibold text-slate-500">/ 10 điểm</span>
+        </div>
+        <h2 id="resTitle" class="mt-4 text-xl sm:text-2xl font-extrabold text-slate-900">Hoàn thành bài làm</h2>
+        <p id="resSubtitle" class="mt-1 text-sm text-slate-600"></p>
+
+        <div class="mt-5 grid grid-cols-3 gap-3 max-w-md mx-auto">
+          <div class="bg-emerald-50 rounded-xl p-3">
+            <div id="resCorrect" class="text-xl font-extrabold text-emerald-700">0</div>
+            <div class="text-xs text-emerald-700/80 font-medium">Câu đúng</div>
+          </div>
+          <div class="bg-rose-50 rounded-xl p-3">
+            <div id="resWrong" class="text-xl font-extrabold text-rose-700">0</div>
+            <div class="text-xs text-rose-700/80 font-medium">Câu sai</div>
+          </div>
+          <div class="bg-slate-100 rounded-xl p-3">
+            <div id="resSkip" class="text-xl font-extrabold text-slate-700">0</div>
+            <div class="text-xs text-slate-600 font-medium">Chưa làm</div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button id="btnRetryWrong" type="button" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition hidden">
+            Làm lại câu sai
+          </button>
+          <button id="btnRetryAll" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
+            Làm lại đề này
+          </button>
+          <button id="btnBackHome" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition">
+            Chọn bộ đề khác
+          </button>
+        </div>
+      </div>
+
+      <!-- Review list -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-bold text-slate-900">Chi tiết đáp án</h3>
+          <div class="flex gap-1.5">
+            <button type="button" data-filter="all" class="rev-filter px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">Tất cả</button>
+            <button type="button" data-filter="wrong" class="rev-filter px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Chỉ câu sai</button>
+          </div>
+        </div>
+        <div id="reviewList" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const QUESTION_BANK = [
+      // === PHẦN 1: SỨ MỆNH LỊCH SỬ CỦA GIAI CẤP CÔNG NHÂN (20 câu 4 lựa chọn) ===
+      { id: "p1_1", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Phạm trù trung tâm của chủ nghĩa xã hội khoa học là gì?", options: ["Giai cấp công nhân.", "Sứ mệnh lịch sử của giai cấp công nhân.", "Chuyên chính vô sản.", "Dân chủ xã hội chủ nghĩa."], answer: 1 },
+      { id: "p1_2", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Giai cấp công nhân có nguồn gốc xuất thân từ những giai cấp, tầng lớp nào trong xã hội?", options: ["Giai cấp nông dân.", "Thợ thủ công.", "Tiểu tư sản.", "Từ tất cả giai cấp, tầng lớp."], answer: 3 },
+      { id: "p1_3", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Hoàn thành luận điểm của C. Mác và Ph. Ăngghen: “Tất cả các giai cấp khác đều suy tàn và tiêu vong cùng với sự phát triển của đại công nghiệp, còn giai cấp vô sản lại là (...) của bản thân nền đại công nghiệp”.", options: ["Sản phẩm.", "Thành tựu.", "Kết quả.", "Chủ thể."], answer: 0 },
+      { id: "p1_4", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Trong xã hội tư bản chủ nghĩa, địa vị xã hội của giai cấp công nhân biểu hiện như thế nào?", options: ["Giai cấp thống trị và chiếm đoạt giá trị thặng dư.", "Giai cấp không có tư liệu sản xuất chủ yếu, phải bán sức lao động cho nhà tư bản và bị nhà tư bản bóc lột giá trị thặng dư.", "Giai cấp có tư liệu sản xuất nên làm chủ giá trị thặng dư.", "Giai cấp có lợi ích cơ bản thống nhất với lợi ích của giai cấp tư sản."], answer: 1 },
+      { id: "p1_5", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Chọn cụm từ dưới đây để hoàn thành luận điểm sau: Trong chế độ tư bản chủ nghĩa, giai cấp công nhân có lợi ích cơ bản (...) với lợi ích của giai cấp tư sản.", options: ["Thống nhất.", "Phù hợp.", "Đối lập trực tiếp.", "Đối lập gián tiếp."], answer: 2 },
+      { id: "p1_6", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Sự khác nhau căn bản giữa giai cấp công nhân ở các nước tư bản chủ nghĩa và xã hội chủ nghĩa biểu hiện ở điều gì?", options: ["Phương thức lao động, phương thức sản xuất.", "Quan hệ sở hữu đối với tư liệu sản xuất chủ yếu của xã hội.", "Nguồn gốc xuất thân của giai cấp công nhân.", "Sản phẩm lao động của giai cấp công nhân."], answer: 1 },
+      { id: "p1_7", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Giai cấp, tầng lớp nào đại diện cho lực lượng sản xuất tiên tiến trong chủ nghĩa tư bản?", options: ["Giai cấp công nhân.", "Giai cấp tư sản.", "Giai cấp nông dân.", "Tầng lớp trí thức."], answer: 0 },
+      { id: "p1_8", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Chọn cụm từ dưới đây để hoàn thành luận điểm của C. Mác và Ph. Ăngghen: “Trong tất cả các giai cấp hiện đang đối lập với giai cấp tư sản thì chỉ có (...) là giai cấp thực sự cách mạng”.", options: ["Giai cấp vô sản.", "Tầng lớp tiểu tư sản.", "Tầng lớp trí thức.", "Giai cấp nông dân."], answer: 0 },
+      { id: "p1_9", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Sứ mệnh lịch sử của giai cấp công nhân là gì?", options: ["Ủng hộ nhân dân lao động xóa bỏ chủ nghĩa tư bản, xây dựng chủ nghĩa xã hội.", "Ủng hộ giai cấp tư sản xóa bỏ chế độ phong kiến, xây dựng chế độ tư bản chủ nghĩa.", "Lãnh đạo nhân dân lao động xóa bỏ chế độ chiếm hữu nô lệ, xây dựng chế độ phong kiến.", "Lãnh đạo cuộc đấu tranh của nhân dân lao động xóa bỏ chế độ tư bản chủ nghĩa, xóa bỏ mọi chế độ áp bức bóc lột và xây dựng thành công chủ nghĩa xã hội và chủ nghĩa cộng sản."], answer: 3 },
+      { id: "p1_10", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Điều kiện khách quan quy định sứ mệnh lịch sử của giai cấp công nhân là gì?", options: ["Địa vị kinh tế - xã hội của giai cấp công nhân và đặc điểm chính trị - xã hội của giai cấp công nhân.", "Tinh thần cách mạng triệt để của giai cấp công nhân và nhân dân lao động.", "Tinh thần đoàn kết quốc tế của giai cấp công nhân và nhân dân lao động.", "Tổ chức chính trị vững mạnh của giai cấp công nhân và sự đồng tình của nhân dân lao động."], answer: 0 },
+      { id: "p1_11", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Vì sao giai cấp công nhân có khả năng đoàn kết với các giai cấp, tầng lớp lao động khác trong xã hội?", options: ["Vì giai cấp công nhân có lợi ích cơ bản thống nhất với lợi ích của các giai cấp, tầng lớp lao động khác trong xã hội.", "Vì giai cấp công nhân là giai cấp lãnh đạo các giai cấp, tầng lớp lao động khác trong xã hội.", "Vì giai cấp công nhân có số lượng đông đảo nhất trong xã hội, nên sức hút của giai cấp công nhân lớn nhất.", "Vì giai cấp công nhân có nhiều tổ chức chính trị và đoàn thể xã hội để vận động các giai cấp, tầng lớp khác trong xã hội."], answer: 0 },
+      { id: "p1_12", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Nhân tố chủ quan nào có ý nghĩa quyết định đối với việc thực hiện sứ mệnh lịch sử của giai cấp công nhân?", options: ["Vai trò lãnh đạo của đảng cộng sản.", "Vai trò của giai cấp công nhân.", "Vai trò của giai cấp tư sản.", "Vai trò của tầng lớp trí thức."], answer: 0 },
+      { id: "p1_13", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Mục tiêu cao nhất trong sự nghiệp cách mạng của giai cấp công nhân là gì?", options: ["Giành chính quyền về tay giai cấp công nhân và nhân dân lao động, trên cơ sở lật đổ chính quyền của giai cấp bóc lột.", "Đánh đổ chế độ tư bản, xóa bỏ áp bức, bóc lột, bất công trong xã hội tư bản chủ nghĩa.", "Giải phóng giai cấp công nhân và nhân dân lao động, đồng thời giải phóng xã hội thoát khỏi áp bức, bóc lột, bất công, xây dựng chủ nghĩa xã hội, chủ nghĩa cộng sản.", "Giành quyền làm chủ tư liệu sản xuất về tay giai cấp công nhân và nhân dân lao động."], answer: 2 },
+      { id: "p1_14", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Hoàn thành luận điểm sau: Đảng cộng sản ra đời là sản phẩm của sự kết hợp giữa chủ nghĩa Mác với (...).", options: ["Phong trào công nhân.", "Phong trào yêu nước.", "Truyền thống yêu nước.", "Truyền thống dân tộc."], answer: 0 },
+      { id: "p1_15", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Chọn cụm từ dưới đây để hoàn thành luận điểm sau: Giai cấp công nhân là (...) của đảng cộng sản, là nguồn bổ sung lực lượng phong phú cho đảng cộng sản.", options: ["Cơ sở chính trị.", "Cơ sở giai cấp.", "Cơ sở xã hội.", "Cơ sở kinh tế."], answer: 2 },
+      { id: "p1_16", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Vì sao giai cấp công nhân là giai cấp có tinh thần cách mạng triệt để nhất?", options: ["Vì giai cấp công nhân có lợi ích cơ bản phù hợp với lợi ích của nhân dân lao động.", "Vì giai cấp công nhân là giai cấp nghèo khổ nhất trong xã hội.", "Vì cuộc cách mạng do giai cấp công nhân tiến hành nhằm xóa bỏ mâu thuẫn giai cấp trong xã hội tư bản chủ nghĩa.", "Vì giai cấp công nhân có lợi ích đối kháng trực tiếp với lợi ích của giai cấp tư sản."], answer: 3 },
+      { id: "p1_17", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Vì sao giai cấp công nhân là giai cấp tiên tiến nhất?", options: ["Giai cấp công nhân bị giai cấp tư sản áp bức, bóc lột nặng nề.", "Giai cấp công nhân có số lượng đông đảo trong dân cư và lực lượng lao động xã hội.", "Giai cấp công nhân đại biểu cho lực lượng sản xuất hiện đại, cho phương thức sản xuất tiên tiến.", "Giai cấp công nhân có hệ tư tưởng độc lập, tiên tiến và có đảng cộng sản lãnh đạo."], answer: 2 },
+      { id: "p1_18", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Giai cấp nào đại biểu cho quan hệ tư nhân tư bản chủ nghĩa?", options: ["Giai cấp công nhân.", "Giai cấp tư sản.", "Tầng lớp thanh niên.", "Tầng lớp trí thức."], answer: 1 },
+      { id: "p1_19", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Giai cấp công nhân Việt Nam ra đời trong hoàn cảnh lịch sử nào?", options: ["Trong kháng chiến chống thực dân Pháp giai đoạn 1946 - 1954.", "Trong kháng chiến chống Mỹ giai đoạn 1954 - 1975.", "Trong thời kỳ quá độ lên chủ nghĩa xã hội.", "Trong cuộc khai thác thuộc địa của Pháp cuối thế kỷ XIX, đầu thế kỷ XX."], answer: 3 },
+      { id: "p1_20", topic: "p1", topicLabel: "Phần 1", type: "mcq", q: "Đảng Cộng sản Việt Nam ra đời là sản phẩm của sự kết hợp giữa chủ nghĩa Mác - Lênin với phong trào công nhân và yếu tố nào?", options: ["Tư tưởng đoàn kết cộng đồng.", "Tư tưởng Hồ Chí Minh.", "Phong trào nông dân.", "Phong trào yêu nước."], answer: 3 },
+
+      // === CHƯƠNG 3: CHỦ NGHĨA XÃ HỘI VÀ THỜI KỲ QUÁ ĐỘ (20 câu 4 lựa chọn) ===
+      { id: "c3_1", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Nguyên nhân sâu xa dẫn đến sự thay thế hình thái kinh tế - xã hội tư bản chủ nghĩa bằng hình thái kinh tế - xã hội cộng sản chủ nghĩa là gì?", options: ["Mâu thuẫn giữa tư liệu lao động với đối tượng lao động trong nền sản xuất hàng hóa tư bản chủ nghĩa.", "Mâu thuẫn giữa lực lượng sản xuất mang tính xã hội hóa ngày càng cao với quan hệ sản xuất tư bản chủ nghĩa dựa trên chế độ chiếm hữu tư nhân tư bản chủ nghĩa về tư liệu sản xuất chủ yếu.", "Mâu thuẫn giữa phương thức sản xuất cộng sản chủ nghĩa với phương thức sản xuất tư bản chủ nghĩa.", "Mâu thuẫn giữa các giai cấp, tầng lớp lao động trong xã hội."], answer: 1 },
+      { id: "c3_2", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Tiêu chí nào là quan trọng nhất để C. Mác phân chia hai giai đoạn phát triển của hình thái kinh tế - xã hội cộng sản chủ nghĩa?", options: ["Ý thức giác ngộ của nhân dân lao động.", "Trình độ quản lý của Nhà nước.", "Trình độ xã hội hóa của lực lượng sản xuất.", "Trình độ dân trí của xã hội."], answer: 2 },
+      { id: "c3_3", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Sự khác nhau giữa giai đoạn thấp và giai đoạn cao của hình thái kinh tế - xã hội cộng sản chủ nghĩa là gì?", options: ["Giai đoạn thấp còn sự phân chia giai cấp, giai đoạn cao còn một giai cấp.", "Giai đoạn thấp sử dụng pháp quyền tư sản, giai đoạn cao sử dụng pháp quyền xã hội chủ nghĩa.", "Giai đoạn thấp làm theo năng lực, hưởng theo lao động, giai đoạn cao làm theo năng lực, hưởng theo nhu cầu.", "Giai đoạn thấp thực hiện phân phối theo nhu cầu, giai đoạn cao thực hiện phân phối theo lao động."], answer: 2 },
+      { id: "c3_4", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "C. Mác đã dựa vào nhân tố nào trong sự vận động của chủ nghĩa tư bản để kết luận rằng xã hội tư bản sẽ chuyển sang xã hội chủ nghĩa?", options: ["C. Mác đã phân tích những áp bức, bất công trong xã hội tư bản.", "C. Mác đã phân tích sự phân hóa giàu nghèo trong xã hội tư bản.", "C. Mác đã phân tích những hạn chế trong chủ nghĩa tư bản.", "C. Mác đã phân tích những quy luật kinh tế trong chủ nghĩa tư bản."], answer: 3 },
+      { id: "c3_5", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Trong các dự báo sau đây của C. Mác và Ph. Ăngghen, dự báo nào thuộc giai đoạn thấp của hình thái kinh tế - xã hội cộng sản chủ nghĩa?", options: ["Sự đối lập giữa lao động trí óc và lao động chân tay không còn.", "Không còn sự phân chia giai cấp.", "Mọi người làm hết năng lực, hưởng theo nhu cầu.", "Mọi người làm theo năng lực, hưởng theo lao động, vẫn còn pháp quyền tư sản."], answer: 3 },
+      { id: "c3_6", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Trong các dự báo sau của C. Mác, dự báo nào thuộc giai đoạn cao của hình thái kinh tế - xã hội cộng sản chủ nghĩa?", options: ["Xã hội chưa thoát khỏi tàn tích của chủ nghĩa tư bản.", "Xã hội vẫn còn sự phân chia giai cấp đối kháng, trong đó giai cấp công nhân là giai cấp thống trị xã hội.", "Sự phát triển tự do của mỗi người là điều kiện cho sự phát triển tự do của mọi người.", "Vẫn còn sự tồn tại kết cấu kinh tế của chủ nghĩa tư bản bên cạnh kết cấu kinh tế của chủ nghĩa xã hội."], answer: 2 },
+      { id: "c3_7", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Tiền đề vật chất cho sự ra đời của chủ nghĩa xã hội là gì?", options: ["Là điện khí hóa nền sản xuất.", "Là tự động hóa nền sản xuất.", "Là tin học hóa nền sản xuất.", "Là xã hội hóa lực lượng sản xuất."], answer: 3 },
+      { id: "c3_8", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Chỉ ra luận điểm chính xác nhất?", options: ["Xã hội xã hội chủ nghĩa thực hiện xóa bỏ chế độ tư hữu phong kiến.", "Xã hội xã hội chủ nghĩa thực hiện xóa bỏ sản xuất hàng hóa.", "Xã hội xã hội chủ nghĩa thực hiện xóa bỏ sản xuất tự cấp tự túc.", "Xã hội xã hội chủ nghĩa thực hiện xóa bỏ chế độ tư hữu tư bản."], answer: 3 },
+      { id: "c3_9", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Chỉ ra luận điểm không chính xác?", options: ["Giữa xã hội tư bản chủ nghĩa và xã hội xã hội chủ nghĩa là thời kỳ cải biến cách mạng lâu dài và phức tạp.", "Nhà nước trong thời kỳ quá độ lên chủ nghĩa xã hội là nền chuyên chính cách mạng của giai cấp công nhân.", "Trong thời kỳ quá độ có thể và cần thủ tiêu mọi tàn tích của chủ nghĩa tư bản.", "Thời kỳ quá độ lên chủ nghĩa xã hội có sự tồn tại nhiều tư tưởng - văn hóa cũ và mới đan xen, đấu tranh lẫn nhau."], answer: 2 },
+      { id: "c3_10", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Đặc điểm chủ yếu của thời kỳ quá độ lên chủ nghĩa xã hội là gì?", options: ["Chính quyền của giai cấp lao động được thành lập. Nhân dân lao động hoàn toàn làm chủ xã hội.", "Hệ tư tưởng của giai cấp công nhân là hệ tư tưởng duy nhất tồn tại trong xã hội. Giai cấp công nhân là chủ thể toàn bộ giá trị văn hóa tinh thần của xã hội.", "Tồn tại đan xen và đấu tranh lẫn nhau giữa những nhân tố của xã hội mới và những tàn dư của xã hội cũ trên mọi lĩnh vực của đời sống xã hội.", "Tồn tại nền kinh tế thị trường định hướng xã hội chủ nghĩa, ở đó, các chủ thể kinh tế đều chịu sự chi phối của quy luật thị trường."], answer: 2 },
+      { id: "c3_11", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Đặc điểm của thời kỳ quá độ lên chủ nghĩa xã hội trên lĩnh vực kinh tế là gì?", options: ["Còn tồn tại nhiều hệ tư tưởng khác nhau.", "Còn tồn tại nhiều thành phần kinh tế khác nhau.", "Còn tồn tại giai cấp đối kháng và đấu tranh giai cấp.", "Còn tồn tại nhiều tàn dư của chế độ cũ để lại."], answer: 1 },
+      { id: "c3_12", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Đặc điểm của thời kỳ quá độ lên chủ nghĩa xã hội trên lĩnh vực chính trị là gì?", options: ["Còn tồn tại nhiều hình thức sở hữu khác nhau.", "Còn tồn tại nhiều thành phần kinh tế khác nhau.", "Còn tồn tại giai cấp đối kháng và đấu tranh giai cấp.", "Còn tồn tại tàn dư tư tưởng và văn hóa của chế độ cũ để lại."], answer: 2 },
+      { id: "c3_13", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Đặc điểm của thời kỳ quá độ lên chủ nghĩa xã hội trên lĩnh vực tư tưởng - văn hóa là gì?", options: ["Còn tồn tại nhiều hình thức sở hữu khác nhau.", "Còn tồn tại nhiều thành phần kinh tế khác nhau.", "Còn tồn tại giai cấp đối kháng và đấu tranh giai cấp.", "Còn tồn tại nhiều tư tưởng - văn hóa cũ và mới đan xen, đấu tranh lẫn nhau."], answer: 3 },
+      { id: "c3_14", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Thực chất của thời kỳ quá độ lên chủ nghĩa xã hội là gì?", options: ["Là tiếp tục cuộc đấu tranh giai cấp giữa giai cấp công nhân, nhân dân lao động chống lại giai cấp tư sản và các thế lực đi ngược lại lợi ích của giai cấp công nhân và nhân dân lao động.", "Là phát triển kinh tế hàng hóa nhiều thành phần theo định hướng xã hội chủ nghĩa.", "Là duy trì nhiều hình thức phân phối khác nhau, trong đó phân phối theo lao động là cơ bản.", "Là duy trì nhiều hình thức sở hữu khác nhau, trong đó sở hữu toàn dân là hình thức sở hữu chủ yếu."], answer: 0 },
+      { id: "c3_15", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Chọn cụm từ dưới đây để hoàn thành luận điểm của C. Mác: “Giữa xã hội tư bản chủ nghĩa và xã hội cộng sản chủ nghĩa là một thời kỳ cải biến cách mạng từ xã hội nọ sang xã hội kia. Thích ứng với thời kỳ ấy là một (...), và nhà nước của thời kỳ ấy không thể là cái gì khác hơn là nền chuyên chính cách mạng của giai cấp vô sản”.", options: ["Thời kỳ khó khăn, phức tạp và lâu dài.", "Thời kỳ phát triển kinh tế thị trường.", "Thời kỳ quá độ chính trị.", "Thời kỳ cải biến nền văn hóa cũ."], answer: 2 },
+      { id: "c3_16", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Chỉ ra luận điểm không chính xác?", options: ["Chủ nghĩa xã hội là một xã hội tốt đẹp, xóa bỏ mọi hình thức sở hữu.", "Chủ nghĩa xã hội là giai đoạn đầu của hình thái kinh tế - xã hội cộng sản chủ nghĩa.", "Thời kỳ quá độ là thời kỳ tồn tại đan xen những yếu tố của xã hội cũ và những nhân tố của xã hội mới.", "Xã hội hóa lực lượng sản xuất là cơ sở vật chất chủ yếu cho sự ra đời của chủ nghĩa xã hội."], answer: 0 },
+      { id: "c3_17", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Điền vào chỗ trống để hoàn thành luận điểm của C. Mác và Ph. Ăngghen: “Đặc trưng của (...) không phải là xóa bỏ chế độ sở hữu nói chung, mà là xóa bỏ chế độ sở hữu tư sản”.", options: ["Chủ nghĩa xã hội.", "Chủ nghĩa tư bản.", "Chủ nghĩa cộng sản.", "Thời kỳ quá độ lên chủ nghĩa xã hội."], answer: 0 },
+      { id: "c3_18", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Tại sao Việt Nam không lựa chọn con đường phát triển của đất nước là đi lên chủ nghĩa tư bản?", options: ["Vì Việt Nam là nước nông nghiệp lạc hậu.", "Vì giai cấp tư sản ở Việt Nam chưa phát triển.", "Vì công nghiệp hóa, hiện đại hóa ở Việt Nam mới chỉ bắt đầu.", "Vì về bản chất chủ nghĩa tư bản là bóc lột lao động."], answer: 3 },
+      { id: "c3_19", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Thực chất của con đường quá độ lên chủ nghĩa xã hội ở Việt Nam là gì?", options: ["Là bỏ qua những thành tựu và hạn chế của chủ nghĩa tư bản.", "Là bỏ qua việc xác lập vị trí thống trị của quan hệ sản xuất và kiến trúc thượng tầng tư bản chủ nghĩa.", "Là bỏ qua việc phát triển sản xuất hàng hóa, xác lập nền kinh tế kế hoạch hóa, tập trung.", "Là bỏ qua sự phát triển của nền đại công nghiệp tiến thẳng lên kinh tế tri thức."], answer: 1 },
+      { id: "c3_20", topic: "c3", topicLabel: "Chương 3", type: "mcq", q: "Đặc điểm của con đường quá độ lên chủ nghĩa xã hội ở Việt Nam là gì?", options: ["Quá độ trực tiếp từ chủ nghĩa tư bản lên chủ nghĩa xã hội.", "Quá độ lên chủ nghĩa xã hội bỏ qua chế độ tư bản chủ nghĩa.", "Quá độ lên chủ nghĩa xã hội bỏ qua hình thái kinh tế - xã hội tư bản chủ nghĩa.", "Quá độ lên chủ nghĩa xã hội từ chủ nghĩa tư bản phát triển ở mức độ trung bình."], answer: 1 },
+
+      // === CÂU HỎI ĐÚNG / SAI - CHƯƠNG 1 ===
+      { id: "tf1_1", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Chủ nghĩa xã hội hiện thực là một trong ba bộ phận cấu thành của chủ nghĩa Mác - Lênin.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf1_2", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Triết học cổ điển Đức là tiền đề lý luận trực tiếp dẫn đến sự ra đời của chủ nghĩa xã hội khoa học.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf1_3", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Phát kiến lớn của C. Mác và Ph. Ăngghen trong chủ nghĩa xã hội khoa học là tìm ra phạm trù sứ mệnh lịch sử của giai cấp công nhân.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf1_4", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Tác phẩm đánh dấu sự ra đời của chủ nghĩa xã hội khoa học là tác phẩm Tư bản.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf1_5", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Trong phương thức sản xuất tư bản chủ nghĩa, mâu thuẫn về phương diện chính trị - xã hội là mâu thuẫn giữa giai cấp vô sản với giai cấp tư sản.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf1_6", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Công lao của V.I. Lênin trong chủ nghĩa xã hội khoa học là đã biến chủ nghĩa xã hội từ lý luận trở thành hiện thực.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf1_7", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Các nhà không tưởng phê phán đầu thế kỷ XIX đã chỉ ra con đường đấu tranh cách mạng vô sản.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf1_8", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Chủ nghĩa xã hội không tưởng phê phán đầu thế kỷ XIX chỉ có những hạn chế mà không có những đóng góp tích cực, giá trị.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf1_9", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Công lao của C. Mác và Ph. Ăngghen trong chủ nghĩa xã hội khoa học là đã phát triển chủ nghĩa xã hội từ không tưởng thành khoa học.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf1_10", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Độc lập dân tộc gắn liền với chủ nghĩa xã hội là sự phát triển đóng góp của Đảng Cộng sản Việt Nam vào chủ nghĩa xã hội khoa học.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf1_11", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Phương pháp nghiên cứu cụ thể (đặc thù) của chủ nghĩa xã hội khoa học là phương pháp khảo sát và phân tích về mặt chính trị - xã hội.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf1_12", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Hạn chế của chủ nghĩa xã hội không tưởng trước Mác là muốn xây dựng xã hội mới bằng con đường hòa bình.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf1_13", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Theo nghĩa rộng, chủ nghĩa xã hội khoa học chính là chủ nghĩa Mác - Lênin.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf1_14", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Phương pháp luận chung nhất cho việc nghiên cứu chủ nghĩa xã hội khoa học là phương pháp luận duy vật biện chứng và duy vật lịch sử.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf1_15", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Do sự tác động của điều kiện khách quan kết hợp với nhân tố chủ quan giúp C. Mác và Ph. Ăngghen chuyển từ lập trường dân chủ cách mạng sang lập trường cộng sản.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf1_16", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Phát kiến lớn của C. Mác và Ph. Ăngghen trong triết học là tìm ra được chủ nghĩa duy vật lịch sử.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf1_17", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Mâu thuẫn về mặt chính trị - xã hội trong lòng chế độ xã hội chủ nghĩa là mâu thuẫn giữa giai cấp công nhân với giai cấp tư sản.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf1_18", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Triết học Mác - Lênin là một trong ba nguồn gốc lý luận trực tiếp hình thành nên chủ nghĩa Mác.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf1_19", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Đường lối cách mạng của Đảng Cộng sản Việt Nam xuất phát từ cơ sở lý luận là chủ nghĩa Mác - Lênin và tư tưởng Hồ Chí Minh.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf1_20", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Học thuyết giá trị thặng dư, chủ nghĩa duy vật lịch sử, sứ mệnh lịch sử của giai cấp công nhân là ba nguồn gốc hình thành nên chủ nghĩa Mác.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf1_21", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Phong trào Hiến chương ở Anh là một trong những điều kiện kinh tế - xã hội dẫn đến sự ra đời của chủ nghĩa xã hội khoa học.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf1_22", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Phần lớn các nhà không tưởng đều muốn xây dựng xã hội mới thông qua con đường đấu tranh cách mạng.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf1_23", topic: "tf", topicLabel: "Chương 1 • Đúng/Sai", type: "tf", q: "Dù Liên Xô sụp đổ thì tính chất của thời đại ngày nay không thay đổi.", options: ["Đúng", "Sai"], answer: 0 },
+
+      // === CÂU HỎI ĐÚNG / SAI - CHƯƠNG 2 ===
+      { id: "tf2_1", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Giai cấp công nhân xuất thân từ nhiều giai cấp, tầng lớp trong xã hội tư bản chủ nghĩa.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf2_2", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Giai cấp công nhân có sứ mệnh lịch sử xóa bỏ chủ nghĩa tư bản, xây dựng chủ nghĩa xã hội, chủ nghĩa cộng sản là do điều kiện khách quan quy định.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf2_3", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Để thực hiện được sứ mệnh lịch sử, một trong những điều kiện chủ quan quan trọng là giai cấp công nhân phải phát triển cả về số lượng và chất lượng.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf2_4", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Điều kiện chủ quan hàng đầu để giai cấp công nhân thực hiện được sứ mệnh lịch sử là phải chuyển sang đấu tranh tự phát.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf2_5", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Trong thời đại ngày nay, không phải giai cấp công nhân mà đội ngũ trí thức là lực lượng sản xuất hàng đầu của xã hội.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf2_6", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Trong chủ nghĩa tư bản, trong tất cả các giai cấp hiện đang đối lập với giai cấp tư sản thì chỉ có đội ngũ trí thức là lực lượng thực sự cách mạng.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf2_7", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Giai cấp công nhân Việt Nam ra đời là sản phẩm của công cuộc khai thác thuộc địa của thực dân Pháp.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf2_8", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Đảng Cộng sản Việt Nam ra đời là sản phẩm của sự kết hợp giữa chủ nghĩa Mác - Lênin với phong trào công nhân và phong trào yêu nước.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf2_9", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Trong quan hệ sản xuất tư bản chủ nghĩa, giai cấp công nhân là giai cấp không có tư liệu sản xuất, phải bán sức lao động cho nhà tư bản và bị bóc lột giá trị thặng dư.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf2_10", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Giai cấp công nhân có khả năng đoàn kết với các giai cấp, tầng lớp lao động khác là do có lợi ích cơ bản thống nhất.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf2_11", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Ở các nước tư bản chủ nghĩa, Đảng Cộng sản ra đời là sản phẩm của sự kết hợp giữa chủ nghĩa Mác với phong trào công nhân.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf2_12", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Giai cấp công nhân hiện nay ở các nước tư bản chủ nghĩa đang có xu hướng trung lưu hóa nên họ không còn bị bóc lột.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf2_13", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Trong chế độ tư bản chủ nghĩa, giai cấp nông dân là giai cấp bị giai cấp tư sản bóc lột giá trị thặng dư nặng nề nhất.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf2_14", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Một trong những đặc điểm nổi bật về chính trị - xã hội của giai cấp công nhân là họ có tính tổ chức, kỷ luật cao.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf2_15", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Giai cấp đại biểu cho lực lượng sản xuất tiên tiến trong chủ nghĩa tư bản là giai cấp tư sản.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf2_16", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Trong chủ nghĩa tư bản, giai cấp công nhân là giai cấp có tinh thần cách mạng triệt để nhất.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf2_17", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Phong trào công nhân chuyển từ đấu tranh tự phát sang đấu tranh tự giác là do sự tác động của chủ nghĩa Mác vào phong trào công nhân.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf2_18", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Nội dung sứ mệnh lịch sử của giai cấp công nhân dưới góc độ kinh tế là tiến hành cuộc cách mạng chính trị lật đổ sự thống trị của giai cấp tư sản.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf2_19", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Trong chế độ tư bản chủ nghĩa, đội ngũ trí thức bị giai cấp tư sản bóc lột giá trị thặng dư nặng nề nhất.", options: ["Đúng", "Sai"], answer: 1 },
+      { id: "tf2_20", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Một trong những đặc điểm của giai cấp công nhân Việt Nam khi ra đời là chủ yếu xuất thân từ giai cấp nông dân.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf2_21", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Hiện nay, phong trào cộng sản và công nhân ở nhiều nước vẫn là lực lượng đi đầu trong cuộc đấu tranh vì hòa bình, hợp tác và phát triển.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf2_22", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "Ở các nước xã hội chủ nghĩa, giai cấp công nhân đã trở thành giai cấp lãnh đạo thông qua đội tiên phong là Đảng Cộng sản.", options: ["Đúng", "Sai"], answer: 0 },
+      { id: "tf2_23", topic: "tf", topicLabel: "Chương 2 • Đúng/Sai", type: "tf", q: "So với giai cấp công nhân, giai cấp tư sản khi xóa bỏ chế độ phong kiến có tinh thần cách mạng triệt để hơn.", options: ["Đúng", "Sai"], answer: 1 }
+    ];
+
+    const TOPICS = [
+      { id: "all", name: "Tất cả câu hỏi", desc: "Toàn bộ câu 4 lựa chọn & Đúng/Sai", filter: () => QUESTION_BANK },
+      { id: "mcq", name: "Trắc nghiệm 4 lựa chọn", desc: "Phần 1 & Chương 3", filter: () => QUESTION_BANK.filter(q => q.type === "mcq") },
+      { id: "p1", name: "Phần 1", desc: "Sứ mệnh lịch sử của giai cấp công nhân", filter: () => QUESTION_BANK.filter(q => q.topic === "p1") },
+      { id: "c3", name: "Chương 3", desc: "CNXH và thời kỳ quá độ lên CNXH", filter: () => QUESTION_BANK.filter(q => q.topic === "c3") },
+      { id: "tf", name: "Đúng / Sai", desc: "Chương 1 & Chương 2", filter: () => QUESTION_BANK.filter(q => q.type === "tf") }
+    ];
+
+    const LETTERS = ["A", "B", "C", "D"];
+
+    const state = {
+      selectedTopic: "all",
+      mode: "practice",
+      shuffleQ: false,
+      shuffleOpt: false,
+      questions: [],
+      answers: {},
+      currentIdx: 0,
+      submitted: false,
+      timerSec: 0,
+      timerId: null,
+      reviewFilter: "all"
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function loadBestScore() {
+      try {
+        return localStorage.getItem("cnxhkh_best_score");
+      } catch {
+        return null;
+      }
+    }
+
+    function saveBestScore(score10) {
+      try {
+        const prev = parseFloat(localStorage.getItem("cnxhkh_best_score"));
+        if (isNaN(prev) || score10 > prev) {
+          localStorage.setItem("cnxhkh_best_score", String(score10));
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+
+    function stopTimer() {
+      if (state.timerId !== null) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerSec = 0;
+      $("timerBadge").textContent = "00:00";
+      $("timerBadge").classList.remove("hidden");
+      state.timerId = setInterval(() => {
+        state.timerSec++;
+        $("timerBadge").textContent = formatTime(state.timerSec);
+      }, 1000);
+    }
+
+    function showView(viewId) {
+      ["startView", "quizView", "resultView"].forEach(id => {
+        $(id).classList.toggle("hidden", id !== viewId);
+      });
+      $("btnHome").classList.toggle("hidden", viewId === "startView");
+      if (viewId === "startView") {
+        stopTimer();
+        $("timerBadge").classList.add("hidden");
+        $("headerSubtitle").textContent = "Trắc nghiệm trực tuyến";
+        renderBestScore();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderBestScore() {
+      const best = loadBestScore();
+      const el = $("statBestScore");
+      if (best !== null && !isNaN(parseFloat(best))) {
+        el.textContent = `Điểm cao nhất: ${best}/10`;
+        el.classList.remove("hidden");
+      } else {
+        el.classList.add("hidden");
+      }
+    }
+
+    function renderTopics() {
+      const total = QUESTION_BANK.length;
+      const mcqCount = QUESTION_BANK.filter(q => q.type === "mcq").length;
+      const tfCount = QUESTION_BANK.filter(q => q.type === "tf").length;
+      $("statTotalQ").textContent = `${total} câu hỏi`;
+      $("statMcqCount").textContent = `${mcqCount} câu 4 lựa chọn`;
+      $("statTfCount").textContent = `${tfCount} câu Đúng / Sai`;
+      renderBestScore();
+
+      const grid = $("topicGrid");
+      grid.innerHTML = TOPICS.map(t => {
+        const count = t.filter().length;
+        const active = state.selectedTopic === t.id;
+        return `
+          <button type="button" data-topic="${t.id}" class="topic-card text-left p-4 rounded-2xl border-2 transition shadow-sm ${active ? "border-indigo-600 bg-indigo-50/70" : "border-slate-200 bg-white hover:border-indigo-300"}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm text-slate-900">${t.name}</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold ${active ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600"}">${count} câu</span>
+            </div>
+            <p class="mt-1 text-xs text-slate-500">${t.desc}</p>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".topic-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedTopic = btn.dataset.topic;
+          renderTopics();
+        });
+      });
+    }
+
+    function prepareQuiz(customList = null) {
+      const topicObj = TOPICS.find(t => t.id === state.selectedTopic) || TOPICS[0];
+      let base = customList ? customList.slice() : topicObj.filter().slice();
+      if (state.shuffleQ && !customList) {
+        base = shuffle(base);
+      }
+
+      state.questions = base.map(item => {
+        const options = item.options.map((text, idx) => ({ text, isCorrect: idx === item.answer }));
+        const finalOpts = (state.shuffleOpt && item.type === "mcq") ? shuffle(options) : options;
+        return {
+          ...item,
+          displayOptions: finalOpts,
+          correctDisplayIdx: finalOpts.findIndex(o => o.isCorrect)
+        };
+      });
+
+      state.answers = {};
+      state.currentIdx = 0;
+      state.submitted = false;
+      state.reviewFilter = "all";
+
+      $("headerSubtitle").textContent = `${state.mode === "practice" ? "Luyện tập" : "Thi thử"} • ${topicObj.name} (${state.questions.length} câu)`;
+      showView("quizView");
+      startTimer();
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const q = state.questions[state.currentIdx];
+      if (!q) return;
+
+      const total = state.questions.length;
+      const answeredCount = Object.keys(state.answers).length;
+      $("progressLabel").textContent = `Câu ${state.currentIdx + 1} / ${total}`;
+      $("answeredLabel").textContent = `Đã trả lời: ${answeredCount}/${total}`;
+      $("progressBar").style.width = `${Math.round(((state.currentIdx + 1) / total) * 100)}%`;
+
+      $("qCategory").textContent = q.topicLabel;
+      $("qTypeBadge").textContent = q.type === "tf" ? "Đúng / Sai" : "4 lựa chọn";
+      $("qText").textContent = q.q;
+
+      const chosen = state.answers[q.id];
+      const reveal = state.mode === "practice" && chosen !== undefined;
+
+      const list = $("optionsList");
+      list.innerHTML = q.displayOptions.map((opt, idx) => {
+        const isChosen = chosen === idx;
+        let cls = "border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800";
+        let badgeCls = "bg-slate-100 text-slate-700";
+
+        if (reveal) {
+          if (idx === q.correctDisplayIdx) {
+            cls = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+            badgeCls = "bg-emerald-600 text-white";
+          } else if (isChosen) {
+            cls = "border-rose-500 bg-rose-50 text-rose-950";
+            badgeCls = "bg-rose-600 text-white";
+          } else {
+            cls = "border-slate-200 bg-slate-50 text-slate-400";
+          }
+        } else if (isChosen) {
+          cls = "border-indigo-600 bg-indigo-50 text-indigo-950 font-semibold";
+          badgeCls = "bg-indigo-600 text-white";
+        }
+
+        const label = q.type === "tf" ? (idx === 0 ? "Đ" : "S") : LETTERS[idx];
+        return `
+          <button type="button" data-idx="${idx}" ${reveal ? "disabled" : ""} class="option-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border-2 ${cls} ${reveal ? "cursor-default" : "cursor-pointer"}">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${badgeCls}">${label}</span>
+            <span class="text-sm sm:text-[15px] leading-snug pt-0.5">${opt.text}</span>
+          </button>
+        `;
+      }).join("");
+
+      list.querySelectorAll(".option-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.idx);
+          state.answers[q.id] = idx;
+          renderQuiz();
+        });
+      });
+
+      const fb = $("feedbackBox");
+      if (reveal) {
+        const ok = chosen === q.correctDisplayIdx;
+        const correctLabel = q.type === "tf" ? q.displayOptions[q.correctDisplayIdx].text : `${LETTERS[q.correctDisplayIdx]}. ${q.displayOptions[q.correctDisplayIdx].text}`;
+        fb.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border", "border-emerald-200", "bg-rose-50", "text-rose-800", "border-rose-200");
+        if (ok) {
+          fb.classList.add("bg-emerald-50", "text-emerald-800", "border", "border-emerald-200");
+          fb.textContent = "Chính xác!";
+        } else {
+          fb.classList.add("bg-rose-50", "text-rose-800", "border", "border-rose-200");
+          fb.textContent = `Chưa chính xác. Đáp án đúng: ${correctLabel}`;
+        }
+      } else {
+        fb.classList.add("hidden");
+      }
+
+      $("btnPrev").disabled = state.currentIdx === 0;
+      $("btnNext").disabled = state.currentIdx === total - 1;
+
+      renderPalette();
+    }
+
+    function renderPalette() {
+      const grid = $("paletteGrid");
+      let rightCount = 0;
+      grid.innerHTML = state.questions.map((q, i) => {
+        const chosen = state.answers[q.id];
+        const isCurrent = i === state.currentIdx;
+        let cls = "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200";
+        if (chosen !== undefined) {
+          if (state.mode === "practice") {
+            if (chosen === q.correctDisplayIdx) {
+              rightCount++;
+              cls = "bg-emerald-500 text-white border-emerald-600";
+            } else {
+              cls = "bg-rose-500 text-white border-rose-600";
+            }
+          } else {
+            cls = "bg-slate-300 text-slate-900 border-slate-400";
+          }
+        }
+        if (isCurrent) {
+          cls += " ring-2 ring-indigo-600 ring-offset-1";
+        }
+        return `<button type="button" data-qidx="${i}" class="palette-btn h-8 rounded-lg text-xs font-bold border transition ${cls}">${i + 1}</button>`;
+      }).join("");
+
+      const liveBadge = $("liveScoreBadge");
+      if (state.mode === "practice") {
+        liveBadge.classList.remove("hidden");
+        liveBadge.textContent = `${rightCount} đúng`;
+      } else {
+        liveBadge.classList.add("hidden");
+      }
+
+      grid.querySelectorAll(".palette-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.currentIdx = Number(btn.dataset.qidx);
+          renderQuiz();
+        });
+      });
+    }
+
+    function submitQuiz() {
+      stopTimer();
+      state.submitted = true;
+      const total = state.questions.length;
+      let correct = 0, wrong = 0, skip = 0;
+      state.questions.forEach(q => {
+        const c = state.answers[q.id];
+        if (c === undefined) skip++;
+        else if (c === q.correctDisplayIdx) correct++;
+        else wrong++;
+      });
+
+      const score10 = total ? Math.round((correct / total) * 100) / 10 : 0;
+      saveBestScore(score10);
+
+      $("resPoint10").textContent = score10.toFixed(1);
+      $("resCorrect").textContent = correct;
+      $("resWrong").textContent = wrong;
+      $("resSkip").textContent = skip;
+      $("resSubtitle").textContent = `Bạn đã trả lời đúng ${correct}/${total} câu trong thời gian ${formatTime(state.timerSec)}.`;
+
+      const circle = $("resScoreCircle");
+      circle.classList.remove("border-emerald-500", "border-indigo-600", "border-amber-500", "border-rose-500");
+      if (score10 >= 8) circle.classList.add("border-emerald-500");
+      else if (score10 >= 6.5) circle.classList.add("border-indigo-600");
+      else if (score10 >= 5) circle.classList.add("border-amber-500");
+      else circle.classList.add("border-rose-500");
+
+      $("btnRetryWrong").classList.toggle("hidden", (wrong + skip) === 0);
+      showView("resultView");
+      renderReview();
+    }
+
+    function renderReview() {
+      const items = state.questions.filter(q => {
+        if (state.reviewFilter === "wrong") {
+          return state.answers[q.id] !== q.correctDisplayIdx;
+        }
+        return true;
+      });
+
+      document.querySelectorAll(".rev-filter").forEach(btn => {
+        const active = btn.dataset.filter === state.reviewFilter;
+        btn.className = `rev-filter px-3 py-1 rounded-lg text-xs font-semibold transition ${active ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
+      });
+
+      const list = $("reviewList");
+      if (!items.length) {
+        list.innerHTML = `<div class="text-center py-6 text-sm text-emerald-700 font-semibold">Tuyệt vời! Không có câu nào sai.</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(q => {
+        const origIdx = state.questions.indexOf(q) + 1;
+        const chosen = state.answers[q.id];
+        const ok = chosen === q.correctDisplayIdx;
+        const chosenText = chosen === undefined
+          ? "Chưa trả lời"
+          : (q.type === "tf" ? q.displayOptions[chosen].text : `${LETTERS[chosen]}. ${q.displayOptions[chosen].text}`);
+        const correctText = q.type === "tf"
+          ? q.displayOptions[q.correctDisplayIdx].text
+          : `${LETTERS[q.correctDisplayIdx]}. ${q.displayOptions[q.correctDisplayIdx].text}`;
+
+        return `
+          <div class="p-4 rounded-xl border ${ok ? "border-emerald-200 bg-emerald-50/40" : "border-rose-200 bg-rose-50/40"} space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold ${ok ? "text-emerald-700" : "text-rose-700"}">Câu ${origIdx} • ${q.topicLabel}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${ok ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}">${ok ? "Đúng" : (chosen === undefined ? "Bỏ trống" : "Sai")}</span>
+            </div>
+            <p class="text-sm font-semibold text-slate-900">${q.q}</p>
+            <p class="text-xs text-slate-700"><span class="font-semibold">Bạn chọn:</span> ${chosenText}</p>
+            ${!ok ? `<p class="text-xs text-emerald-800"><span class="font-semibold">Đáp án đúng:</span> ${correctText}</p>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Event bindings
+    document.querySelectorAll(".mode-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll(".mode-card").forEach(b => {
+          const active = b.dataset.mode === state.mode;
+          b.className = `mode-card text-left p-4 rounded-xl border-2 transition ${active ? "border-indigo-600 bg-indigo-50/70" : "border-slate-200 hover:border-indigo-300 bg-white"}`;
+        });
+      });
+    });
+
+    $("chkShuffleQ").addEventListener("change", e => { state.shuffleQ = e.target.checked; });
+    $("chkShuffleOpt").addEventListener("change", e => { state.shuffleOpt = e.target.checked; });
+    $("btnStart").addEventListener("click", () => prepareQuiz());
+    $("btnPrev").addEventListener("click", () => { if (state.currentIdx > 0) { state.currentIdx--; renderQuiz(); } });
+    $("btnNext").addEventListener("click", () => { if (state.currentIdx < state.questions.length - 1) { state.currentIdx++; renderQuiz(); } });
+    $("btnFinishTop").addEventListener("click", submitQuiz);
+    $("btnHome").addEventListener("click", () => showView("startView"));
+    $("btnBackHome").addEventListener("click", () => showView("startView"));
+    $("btnRetryAll").addEventListener("click", () => prepareQuiz());
+    $("btnRetryWrong").addEventListener("click", () => {
+      const wrongList = state.questions
+        .filter(q => state.answers[q.id] !== q.correctDisplayIdx)
+        .map(q => QUESTION_BANK.find(b => b.id === q.id))
+        .filter(Boolean);
+      if (wrongList.length) prepareQuiz(wrongList);
+    });
+
+    document.querySelectorAll(".rev-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.reviewFilter = btn.dataset.filter;
+        renderReview();
+      });
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", e => {
+      if ($("quizView").classList.contains("hidden")) return;
+      if (e.key === "ArrowLeft" && state.currentIdx > 0) {
+        state.currentIdx--;
+        renderQuiz();
+      } else if (e.key === "ArrowRight" && state.currentIdx < state.questions.length - 1) {
+        state.currentIdx++;
+        renderQuiz();
+      }
+    });
+
+    // Init
+    renderTopics();
+  </script>
+</body>
+</html>
